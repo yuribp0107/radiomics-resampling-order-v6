@@ -21,7 +21,7 @@ All `5,328` nested-CV tasks were executed independently on two compute infrastru
 2. **Independent Replication — Google Cloud VM (`run_id: h1_v60`, `attempt_id: gcp_std32_full`):**
    - Execution index: `gcp_h1_v60_execution_index.json` (SHA-256 `55a3f584a9d62560a749dea825162338f4a0c009c1ee5f926e224eb8c19e34e2`, `5,328 / 5,328` `SUCCESS`).
    - Complete raw out-of-fold predictions and fold traces (`10,656` files = `5,328` OOF + `5,328` traces) are archived in Zenodo (`raw_h1_v60_complete.tar.gz`).
-- **Zenodo Archive:** `[ZENODO_DOI_PENDING_DEPOSIT]` (hosts frozen 38-cohort CSV cache, SLURM + GCP task summaries, raw OOF/fold traces, parity report, and near-duplicate audit outputs).
+- **Zenodo Archive:** `https://doi.org/10.5281/zenodo.25581942` (reserved DOI `10.5281/zenodo.25581942`; hosts frozen 38-cohort CSV cache, SLURM + GCP task summaries, raw OOF/fold traces, parity report, and near-duplicate audit outputs).
 
 ## Repository Layout
 
