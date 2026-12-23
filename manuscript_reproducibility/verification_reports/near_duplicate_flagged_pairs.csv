@@ -1,0 +1,7 @@
+cohort,linkage_status,row_i,row_j,id_i,id_j,target_i,target_j,same_target,exact_equal_features,total_features,exact_equal_frac,feature_pearson_r,rms_z_l2_dist
+Hosny2018A,UNLINKED_35,150,240,151,241,0,1,False,983,984,0.998984,-1.0,0.034603
+Huang2023,LINKED,191,206,191,206,1,1,True,854,855,0.99883,0.999604,0.011643
+Huang2023,LINKED,192,207,192,207,1,1,True,853,855,0.997661,0.999614,0.034337
+Huang2023,LINKED,193,208,193,208,1,1,True,852,855,0.996491,0.977012,0.234737
+Huang2023,LINKED,194,209,194,209,1,1,True,854,855,0.99883,0.999514,0.014892
+Huang2023,LINKED,195,210,195,210,1,1,True,854,855,0.99883,0.999966,0.011717

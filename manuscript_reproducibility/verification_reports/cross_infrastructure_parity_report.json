@@ -1,0 +1,44 @@
+{
+  "tasks_slurm": 5328,
+  "tasks_gcp": 5328,
+  "tasks_matched": 5328,
+  "configuration_sha256_slurm": [
+    "9324d60e9c5c34be3a0006f09f9176a55ea9f34f73e4c54a2d0128b26c39b1a8"
+  ],
+  "configuration_sha256_gcp": [
+    "9324d60e9c5c34be3a0006f09f9176a55ea9f34f73e4c54a2d0128b26c39b1a8"
+  ],
+  "dataset_sha256_mismatches": 0,
+  "raw_json_file_sha256_matches": 0,
+  "slurm_git_commit_null_count": 325,
+  "gcp_git_commit_null_count": 5328,
+  "slurm_git_null_subset_max_abs_delta_auprc": 0.0,
+  "slurm_source_revision_sha256": [],
+  "gcp_source_revision_sha256": [],
+  "slurm_total_route_wall_hours": 1970.49,
+  "gcp_total_route_wall_hours": 3996.45,
+  "max_abs_diff_Delta_AUPRC": 0.0,
+  "max_abs_diff_by_scientific_section": {
+    "Delta_AUPRC": 0.0,
+    "e1_auprc_mean": 0.0,
+    "e2_auprc_mean": 0.0,
+    "mean_delta_auprc": 0.0,
+    "std_delta_auprc": 0.0,
+    "mean_delta_rocauc": 0.0,
+    "deltas_auprc_per_repeat": 0.0,
+    "route_metrics": 0.0,
+    "feature_selection_stability": 0.0,
+    "secondary_calibration": 0.0,
+    "descriptive_contrasts": 0.0,
+    "mean_best_inner_auprc_by_route": 0.0,
+    "mean_best_inner_roc_auc_by_route": 0.0,
+    "mean_outer_train_auprc_by_route": 0.0,
+    "mean_outer_train_roc_auc_by_route": 0.0,
+    "mean_pi_train_effective_by_route": 0.0,
+    "train_val_auprc_gap_by_route": 0.0,
+    "volume_baseline_safeguard": 0.0,
+    "failed_folds_count": 0.0
+  },
+  "scientific_mismatches_gt_1e_12": 0,
+  "sample_mismatches": []
+}

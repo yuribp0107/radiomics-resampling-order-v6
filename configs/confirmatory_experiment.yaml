@@ -1,0 +1,191 @@
+schema_version: 2
+protocol_version: "6.0"
+scientific_contract:
+  path: configs/scientific_contract.yaml
+  approval_status: APPROVED
+  sha256: 8d32ee6ac0b9380d184588ee67f94d19b5578733cca67196ce2f097ea56cfc98
+governance:
+  mode: CODE_PINNED_GITHUB_REPRODUCIBILITY
+  scientific_decision_status: APPROVED
+  approval_record_path: NOT_REQUIRED_PRAGMATIC_MODE
+  approval_record_sha256: NOT_REQUIRED_PRAGMATIC_MODE
+  approver_roles: [PROJECT_MAINTAINER]
+  approved_at_utc: "2026-11-25T00:00:00Z"
+routes:
+  R0_NONE: [preprocess, select, fit_unweighted_classifier]
+  R0_CW: [preprocess, select, fit_class_weighted_classifier]
+  E1: [preprocess, select, resample, fit_classifier]
+  E2: [preprocess, resample, select, fit_classifier]
+validation:
+  outer_splits: 5
+  outer_repeats: 15
+  inner_splits: 3
+  master_seed: 42
+  seed_derivation: HIERARCHICAL_SHA256_CRN_V4
+  require_grouped_inner_when_grouped_outer: true
+  invalid_split_policy: FAIL_DATASET
+models:
+  LR:
+    inclusion: INCLUDED
+    grid:
+      C: [0.01, 0.1, 1.0, 10.0]
+  RF:
+    inclusion: INCLUDED
+    grid:
+      n_estimators: [200, 100, 50]
+      max_depth: [3, 6, 12, null]
+      min_samples_leaf: [5, 3, 1]
+  SVM:
+    inclusion: INCLUDED
+    grid:
+      C: [0.1, 1.0, 10.0]
+      gamma: [0.001, 0.01, 0.1, scale]
+  XGB:
+    inclusion: EXCLUDED
+    grid:
+      max_depth: [3, 4, 6]
+      learning_rate: [0.01, 0.05, 0.1]
+search_space:
+  selectors: [ANOVA, MI, ELASTICNET]
+  elasticnet_l1_ratio: 0.5
+  mi_n_bins: 5
+  mi_miller_madow: true
+  k_values: [2, 4, 8, 16]
+  samplers: [RUS, ROS, SMOTE, ADASYN]
+  k_neighbors_default: 5
+  baseline_routes: [R0_NONE, R0_CW]
+  ros_execution_policy: EXPLICIT_ONLY
+calibration:
+  mode: CALIBRATION_FREE
+  enabled: false
+  endpoint_role: SECONDARY_ANALYTIC_PRIOR_SHIFT
+  secondary_analytic_prior_shift:
+    enabled: true
+    method: FOLD_LOCAL_ANALYTIC_PRIOR_SHIFT_ZERO_TRAINING
+    included_classifiers: [LR, RF]
+    excluded_classifiers: [SVM]
+    exclusion_reason: NOT_APPLICABLE_NON_PROBABILISTIC_SVC
+    stratos_ridge_lambda: 0.10
+    stratos_small_sample_n_pos_threshold: 20
+preprocessing:
+  imputation: median
+  scaling: standard_zscore
+  all_missing_feature_policy: FAIL_DATASET
+  infinite_value_policy: FAIL_DATASET
+  constant_feature_policy: DROP_INNER_TRAIN_ONLY
+  near_zero_variance_policy: KEEP
+  feature_schema_policy: REQUIRE_EXACT_ORDERED_SCHEMA
+  harmonization_policy: NONE_PRESPECIFIED
+inference:
+  equivalence_margin: null
+  alpha: 0.05
+  experimental_unit: dataset
+  dataset_effect_aggregation: equal_mean_144_context_deltas_then_dataset
+  primary_effect_filter: ALL_144_EQUAL_WEIGHTED_CONTEXTS
+  multiplicity_policy: HOLM_FOUR_RAW_PVALUES
+  sampler_omnibus_role: SECONDARY_COHERENCE_MAXT
+  failed_dataset_policy: FAIL_DATASET_ADVANCE_FROZEN_LIST
+  design_size_policy: ALL_ELIGIBLE_DATASETS_FLEXIBLE_N
+  min_complete_datasets: 2
+  allowed_design_sizes: null
+  design_size_decision_rule: ALL_ELIGIBLE_DATASETS_FLEXIBLE_N
+  decouple_sampler_failures: true
+  core_samplers: [SMOTE, ROS, RUS]
+  conditional_secondary_samplers: [ADASYN]
+  practical_relevance_threshold: null
+  practical_relevance_status: NOT_ASSESSABLE_APPROVED
+  completion_bias_policy:
+    metric: ABSOLUTE_BIAS_OVER_EMPIRICAL_STANDARD_ERROR
+    regular_maximum: 0.10
+    adverse_maximum: 0.20
+    violation_action: BLOCK_AND_REDESIGN_BEFORE_FREEZE
+    imputation: FORBIDDEN
+  contextual_analysis:
+    status: APPROVED
+    context_dimensions: [sampler, selector, k, classifier]
+    primary_estimand: GLOBAL_EQUAL_DATASET_AND_CONTEXT_MEAN_DELTA
+    effect_definition: AUPRC_E2_MINUS_AUPRC_E1_PER_DATASET_AND_CONTEXT
+    primary_families: [GLOBAL_ORDER_EFFECT, SAMPLER_HETEROGENEITY]
+    included_samplers: [SMOTE, ADASYN, ROS, RUS]
+    equal_context_weight: 0.006944444444444444
+    contexts_per_sampler: 36
+    sampler_planned_contrasts: [OVERSAMPLING_MINUS_RUS, SYNTHETIC_MINUS_ROS, SMOTE_MINUS_ADASYN]
+    secondary_modifiers: [selector, k, classifier]
+    gsd_status: OMIT
+    proposed_context_count: 144
+    multiplicity_and_sequential_plan: HOLM_FOUR_RAW_PVALUES_INDEPENDENT_BRANCHES
+    descriptive_domains:
+      - CONTEXT_AND_DATASET_DISTRIBUTIONS
+      - FEATURE_SELECTION_STABILITY
+      - PIPELINE_EXECUTION_RUNTIME
+eligibility:
+  allowed_primary_phases: [confirmatory]
+  allowed_sensitivity_phases: [confirmatory, pilot_rerun]
+  pilot_rerun_eligibility_policy: NO_PILOT_SPLIT_ALL_ELIGIBLE_DATASETS
+  dataset_exclusion_policy: PRESPECIFIED_ONLY_FAIL_UNPLANNED
+  overlap_policy: EXCLUDE_MATCHES
+  unresolved_overlap_policy: BLOCK
+  dataset_family_definition: INDEPENDENT_DATASETS_EXCLUDE_OVERLAP
+  related_dataset_rule: EXCLUDE_MATCHES
+  min_minority_count: 12
+  min_imbalance_ratio: 1.15
+failure_policy:
+  failed_fold: FAIL_DATASET
+  partial_oof: FAIL_DATASET
+  incomplete_dataset: ADVANCE_TO_NEXT_FROZEN_CANDIDATE
+  exhausted_frozen_list: DESCRIPTIVE_ONLY_NO_CONFIRMATORY_CONCLUSION
+  post_freeze_replacement: FORBID
+  post_freeze_candidate_addition: FORBID
+reproducibility:
+  dependency_lock: null
+  dependency_lock_sha256: null
+  dependency_lock_approval: OPTIONAL_PRAGMATIC_MODE
+  require_active_environment_match: false
+  require_clean_git_revision: false
+  require_release_tag: false
+  record_runtime_metadata: true
+  required_tracked_paths:
+    - pyproject.toml
+    - configs/confirmatory_experiment.yaml
+    - configs/scientific_contract.yaml
+    - src
+    - scripts
+    - tests
+  overwrite_policy: FORBID
+privacy:
+  mode: PUBLIC_BENCHMARK_DETERMINISTIC_IDS
+  surrogate_policy: DETERMINISTIC_PUBLIC_SHA256
+  key_environment_variable: CODEX_PSEUDONYM_KEY_B64
+  key_id: NOT_REQUIRED_PUBLIC_BENCHMARK
+  key_sha256: NOT_REQUIRED_PUBLIC_BENCHMARK
+  linkage_key_environment_variable: CODEX_LINKAGE_KEY_B64
+  linkage_key_id: NOT_REQUIRED_PUBLIC_BENCHMARK
+  linkage_key_sha256: NOT_REQUIRED_PUBLIC_BENCHMARK
+  production_key_must_differ_from_test_key: true
+  raw_identifier_export: FORBID
+smoke_test_profile:
+  scientific_scope: NON_CONFIRMATORY_SYNTHETIC_CONTROL_FLOW_ONLY
+  dataset_id: test_smoke
+  selector: ANOVA
+  k: 5
+  sampler: RUS
+  classifier: LR
+  outer_splits: 2
+  outer_repeats: 1
+  inner_splits: 2
+  master_seed: 42
+  key_id: PUBLIC_SYNTHETIC_TEST_KEY_V1
+  output_namespace: smoke_runs
+pilot_engineering_profile:
+  scientific_scope: NON_CONFIRMATORY_REAL_DATA_ENGINEERING_ONLY
+  dataset_id: Fusco2022
+  selector: ANOVA
+  k: 8
+  sampler: RUS
+  classifier: LR
+  outer_splits: 2
+  outer_repeats: 1
+  inner_splits: 2
+  master_seed: 42
+  key_environment_variable: CODEX_ENGINEERING_PSEUDONYM_KEY_B64
+  output_namespace: engineering_runs

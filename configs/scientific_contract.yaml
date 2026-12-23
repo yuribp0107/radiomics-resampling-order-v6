@@ -1,0 +1,515 @@
+schema_version: 1
+contract_version: "6.0"
+contract_status: APPROVED
+authority: AUTHORITATIVE_ON_EXPLICIT_SCIENTIFIC_APPROVAL
+
+protocol_v6_expansion:
+  supersedes_version: "5.2"
+  benchmark_coverage_policy: FULL_RADMLBENCH_IMBALANCED_IR_GE_1_15
+  min_imbalance_ratio: 1.15
+  outer_repeats: 15
+  prespecified_ir_strata:
+    - LOW_IMBALANCE_1.15_TO_1.50
+    - MILD_IMBALANCE_1.50_TO_1.85
+    - MODERATE_SEVERE_IR_GE_1.85
+  cumulative_sensitivity_strata:
+    - V52_PARITY_IR_GE_1.50
+    - MODERATE_SEVERE_IR_GE_1.85
+  overlap_sensitivity_pairs:
+    - [BraTS-2021, UPENN-GBM]
+  overlap_resolution_note: Under IR >= 1.15, BraTS-2021 (IR=1.091) is excluded pre-manifest while UPENN-GBM (IR=1.367) is retained, eliminating the BraTS/UPENN subject-overlap pair across the 37 eligible cohorts while keeping leave-one-out sensitivity auditing active if both are ever co-evaluated.
+  grouped_cv_cohorts:
+    Huang2023: Native Id column (207 unique subjects across 212 rows; 5 repeated positive subjects) enforces StratifiedGroupKFold (outer and inner).
+    Wang2024: Explicit ID:strip_lesion_suffix rule (65 unique subjects across 67 rows; groups MCH3032_1/_2 and MCH3251_1/_2) enforces StratifiedGroupKFold without modifying upstream CSV bytes.
+  known_upstream_row_zero_anomalies:
+    - Hosny2018A (rows ID=151 and ID=241 have 99.9% near-zero <1e-12 mean-imputed features across 983/984 cols, 55.4% bit-exact 0.0; documented under benchmark-only scope)
+
+execution_policy:
+  mode: PRAGMATIC_GITHUB_REPRODUCIBLE
+  require_external_approval_record: false
+  require_hmac_keys_for_public_datasets: false
+  require_clean_git_for_exploratory: false
+  require_clean_git_for_final_release: true
+  dataset_count_policy: ALL_ELIGIBLE_DATASETS_FLEXIBLE_N
+  min_complete_datasets: 2
+
+sampler_failure_isolation:
+  decouple_adasyn_from_core_samplers: true
+  core_zero_attrition_samplers: [SMOTE, ROS, RUS]
+  conditional_secondary_samplers: [ADASYN]
+  adasyn_allocation_method: HAMILTON_LARGEST_REMAINDER
+  silent_fallback: FORBIDDEN
+
+study:
+  title: Paired order and imbalance-intervention benchmark on distributed radMLBench artifacts
+  scope:
+    - ORDER_OF_FEATURE_SELECTION_AND_CLASS_RESAMPLING
+    - IMBALANCE_INTERVENTION_VERSUS_NONE
+  benchmark_type: PAIRED_METHODOLOGICAL_BENCHMARK
+  unit_of_inference: DATASET
+  descriptive_distribution_unit: DATASET_AND_144_CONTEXTS
+  dataset_independence_policy: EACH_DATASET_INDEPENDENT_EXCLUDE_OVERLAPPING_COHORTS
+
+upstream:
+  repository: https://github.com/aydindemircioglu/radMLBench
+  commit: f757f7b2f2659800a5c0951ec91ff9b37abab130
+  artifact_policy: REQUIRE_EXACT_SHA256_PER_DATASET
+
+claims:
+  permitted: PAIRED_METHODOLOGICAL_BENCHMARK_USING_DISTRIBUTED_RADMLBENCH_ARTIFACTS
+  prohibited:
+    - LEAKAGE_FREE_CLINICAL_VALIDATION
+    - EXTERNAL_CLINICAL_VALIDATION
+    - CLINICAL_DEPLOYMENT_STUDY
+    - CLINICAL_GENERALIZABILITY
+    - CLINICAL_SUPERIORITY
+    - ORIGINAL_BIOMARKER_VALIDATION
+
+data_eligibility:
+  permitted_category: BENCHMARK_ONLY_ELIGIBLE
+  strict_equivalence_forbidden: true
+  allowed_states:
+    - STRICT_ELIGIBLE
+    - BENCHMARK_ONLY_ELIGIBLE
+    - INELIGIBLE
+    - PENDING_EVIDENCE
+  default_before_verification: PENDING_EVIDENCE
+  required_dataset_checks:
+    - TARGET_DEFINITION
+    - ANALYSIS_UNIT
+    - INDEPENDENT_SUBJECT_OR_GROUPING
+    - ARTIFACT_INTEGRITY
+    - NESTED_CV_FEASIBILITY
+    - RESAMPLING_FEASIBILITY
+    - BENCHMARK_RELEVANT_PROVENANCE
+    - DATASET_FAMILY_AND_OVERLAP
+  id_rules:
+    assume_id_is_patient: false
+    sequential_id_proves_patient_identity: false
+    unique_lesion_id_provides_patient_grouping: false
+    row_count_equals_subject_count_only_if_independence_verified: true
+    lesion_without_patient_linkage:
+      - PENDING_EVIDENCE
+      - INELIGIBLE
+
+local_data_inventory:
+  milestone: CONSOLIDATED_PRE_FREEZE_BLOCKED
+  dossier_path: docs/governance/DATASET_EVIDENCE_DOSSIER.md
+  inventory_path: docs/manifests/data_inventory/local_dataset_inventory.json
+  checksums_path: docs/manifests/data_inventory/SHA256SUMS_DATASETS.txt
+  observed_artifact_state: PRESENT_HASHED_UNAPPROVED
+  eligibility_consequence: BLOCK
+  dataset_ids:
+    - Zhang2023
+    - Dai2023
+    - Hunter2023
+    - Fusco2022
+    - Brancato2023
+    - BraTS_2021
+    - UPENN_GBM
+  forbidden_inferences_from_local_tables:
+    - SUBJECT_COUNT
+    - ID_SEMANTICS
+    - GROUPING
+    - INDEPENDENCE
+    - CLINICAL_PROVENANCE
+  related_families:
+    BraTS_UPENN:
+      datasets: [BraTS_2021, UPENN_GBM]
+      status: RESOLVED_PRE_MANIFEST_BRATS_EXCLUDED_BY_IR_LT_1_15
+      automatic_reclassification: FORBIDDEN
+
+routes:
+  R0_NONE:
+    operations: [preprocess, select, fit_unweighted_classifier]
+    sampler: NONE
+    class_weighting: false
+    changes_training_observation_count: false
+    order_effect_eligible: false
+  R0_CW:
+    operations: [preprocess, select, fit_class_weighted_classifier]
+    sampler: NONE
+    class_weighting: true
+    changes_training_observation_count: false
+    order_effect_eligible: false
+  E1:
+    parameterized_name: E1_s
+    operations: [preprocess, select, resample, fit_classifier]
+    sampler: PARAMETER_s
+    class_weighting: false
+    eligible_samplers: [SMOTE, ADASYN, ROS, RUS]
+  E2:
+    parameterized_name: E2_s
+    operations: [preprocess, resample, select, fit_classifier]
+    sampler: PARAMETER_s
+    class_weighting: false
+    eligible_samplers: [SMOTE, ADASYN, ROS, RUS]
+
+resampling_families:
+  SYNTHETIC_GEOMETRIC:
+    samplers: [SMOTE, ADASYN]
+    primary_order_family_candidate: true
+  UNDERSAMPLING:
+    samplers: [RUS]
+    pool_with_synthetic: false
+    primary_order_family_candidate: true
+    role: SEPARATE_MECHANISTIC_FAMILY_WITHIN_PRIMARY_ANALYSIS
+  RANDOM_OVERSAMPLING:
+    samplers: [ROS]
+    primary_order_family_candidate: true
+    explicit_intervention_only: true
+    silent_fallback_from_geometric_resampling: FORBIDDEN
+  NON_RESAMPLING:
+    interventions: [NONE, CW]
+    order_effect_eligible: false
+    structural_zero_is_equivalence_evidence: false
+
+estimands:
+  order:
+    id: DELTA_ORDER_s_d
+    definition: AUPRC_E2_s_d_MINUS_AUPRC_E1_s_d
+    positive_direction: E2_IMPROVES_OVER_E1
+    primary_samplers: [SMOTE, ADASYN, ROS, RUS]
+    rus_pooled_with_synthetic: false
+    excluded_interventions: [NONE, CW]
+  intervention:
+    - id: DELTA_E1_NONE_s_d_M
+      definition: M_E1_s_d_MINUS_M_R0_NONE_d_FOR_HIGHER_IS_BETTER
+      loss_definition: M_R0_NONE_d_MINUS_M_E1_s_d
+      interpretation: E1_RESAMPLING_IMPROVES_OVER_NONE_WHEN_POSITIVE
+    - id: DELTA_E2_NONE_s_d_M
+      definition: M_E2_s_d_MINUS_M_R0_NONE_d_FOR_HIGHER_IS_BETTER
+      loss_definition: M_R0_NONE_d_MINUS_M_E2_s_d
+      interpretation: E2_RESAMPLING_IMPROVES_OVER_NONE_WHEN_POSITIVE
+    - id: DELTA_CW_NONE_d_M
+      definition: M_R0_CW_d_MINUS_M_R0_NONE_d_FOR_HIGHER_IS_BETTER
+      loss_definition: M_R0_NONE_d_MINUS_M_R0_CW_d
+      interpretation: CLASS_WEIGHTING_IMPROVES_OVER_NONE_WHEN_POSITIVE
+    - id: DELTA_E1_CW_s_d_M
+      definition: M_E1_s_d_MINUS_M_R0_CW_d_FOR_HIGHER_IS_BETTER
+      loss_definition: M_R0_CW_d_MINUS_M_E1_s_d
+      interpretation: E1_RESAMPLING_IMPROVES_OVER_CW_WHEN_POSITIVE
+      status: SECONDARY_IF_APPROVED
+    - id: DELTA_E2_CW_s_d_M
+      definition: M_E2_s_d_MINUS_M_R0_CW_d_FOR_HIGHER_IS_BETTER
+      loss_definition: M_R0_CW_d_MINUS_M_E2_s_d
+      interpretation: E2_RESAMPLING_IMPROVES_OVER_CW_WHEN_POSITIVE
+      status: SECONDARY_IF_APPROVED
+
+metric_directions:
+  primary_discrimination_metric: AUPRC
+  secondary_discrimination_metric: AUC
+  higher_is_better: [AUPRC, AUC]
+  lower_is_better: []
+  calibration_enabled: false
+  positive_always_means: INTERVENTION_IMPROVEMENT
+  calibration_family_separate_from_discrimination: true
+
+pairing:
+  required_equal_fields:
+    - outer_folds
+    - held_out_observations
+    - sample_ids
+    - labels
+    - outer_fold_assignments
+    - inner_folds
+    - seeds
+    - selector
+    - k
+    - classifier
+    - hyperparameter_space
+    - tuning_budget
+    - oof_policy
+  mismatch_policy: REJECT_CONTRAST
+  e1_e2_only_authorized_difference: SELECT_RESAMPLE_OPERATION_ORDER
+  r0_none_r0_cw_only_authorized_difference: CLASS_WEIGHTED_LOSS
+  legacy_none_cw_e1_e2:
+    require_identical_predictions: true
+    collapse_to_one_baseline: true
+    exclude_from_order_effect: true
+    prohibit_sample_size_inflation: true
+
+cross_validation:
+  outer_test_untouched: true
+  learned_operations_inner_or_outer_training_only:
+    - IMPUTATION
+    - SCALING
+    - VARIANCE_FILTERING
+    - CORRELATION_FILTERING
+    - FEATURE_SELECTION
+    - DIMENSIONALITY_REDUCTION
+    - RESAMPLING
+    - HYPERPARAMETER_OPTIMIZATION
+    - MODEL_SELECTION
+  resample_inner_validation: false
+  resample_outer_test: false
+  grouped_nested_cv_when_repeated_subjects: REQUIRED
+  oof_aggregation: FOLD_WEIGHTED_DISCRIMINATION_WITHIN_REPEAT
+  raw_prediction_source: FITTED_OUTER_ROUTE
+  calibration_mode: CALIBRATION_FREE
+
+hypothesis_hierarchy:
+  primary_family:
+    estimand: GLOBAL_EQUAL_DATASET_AND_CONTEXT_MEAN_DELTA
+    tests:
+      - GLOBAL_DIFFERENCE_FROM_ZERO
+  sampler_heterogeneity_family:
+    role: CONFIRMATORY_PLANNED_CONTRASTS_WITH_HOLM
+    confirmatory_decision: HOLM_FOUR_RAW_PVALUES
+    sampler_specific_effects: [SMOTE, ADASYN, ROS, RUS]
+    planned_contrasts:
+      - OVERSAMPLING_MINUS_RUS
+      - SYNTHETIC_MINUS_ROS
+      - SMOTE_MINUS_ADASYN
+  primary_family_decision: APPROVED
+  multiplicity_proposal:
+    status: APPROVED
+    familywise_alpha: 0.05
+    policy: HOLM_FOUR_RAW_PVALUES
+    elementary_hypotheses:
+      - GLOBAL_ORDER_EFFECT
+      - OVERSAMPLING_MINUS_RUS
+      - SYNTHETIC_MINUS_ROS
+      - SMOTE_MINUS_ADASYN
+    core_three_sampler_policy: HOLM_THREE_RAW_PVALUES
+    core_three_elementary_hypotheses:
+      - GLOBAL_ORDER_EFFECT
+      - OVERSAMPLING_MINUS_RUS
+      - SMOTE_MINUS_ROS
+    separate_descriptive_samplers: [SMOTE, ADASYN, ROS, RUS]
+    per_sampler_marginal_adjustment: HOLM_SEPARATE_FAMILY
+    double_adjustment: FORBIDDEN
+  practical_relevance:
+    status: NOT_ASSESSABLE_APPROVED
+    threshold: null
+    statistical_rejection_implies_operational_recommendation: false
+  secondary_family_1:
+    label: RESAMPLING_VERSUS_NONE
+    contrasts:
+      - E1_SMOTE_MINUS_NONE
+      - E2_SMOTE_MINUS_NONE
+      - E1_ADASYN_MINUS_NONE
+      - E2_ADASYN_MINUS_NONE
+      - E1_ROS_MINUS_NONE
+      - E2_ROS_MINUS_NONE
+      - E1_RUS_MINUS_NONE
+      - E2_RUS_MINUS_NONE
+  secondary_family_2:
+    label: CLASS_WEIGHTING_VERSUS_NONE
+    contrasts: [CW_MINUS_NONE]
+  secondary_family_3:
+    label: RESAMPLING_VERSUS_CLASS_WEIGHTING
+    contrasts:
+      - E1_SMOTE_MINUS_CW
+      - E2_SMOTE_MINUS_CW
+      - E1_ADASYN_MINUS_CW
+      - E2_ADASYN_MINUS_CW
+      - E1_ROS_MINUS_CW
+      - E2_ROS_MINUS_CW
+      - E1_RUS_MINUS_CW
+      - E2_RUS_MINUS_CW
+  calibration_family:
+    status: SECONDARY_ANALYTIC_PRIOR_SHIFT_LR_RF
+    method: FOLD_LOCAL_ANALYTIC_PRIOR_SHIFT_ZERO_TRAINING
+    included_classifiers: [LR, RF]
+    excluded_classifiers: [SVM]
+    exclusion_reason: NOT_APPLICABLE_NON_PROBABILISTIC_SVC
+    metrics: [BRIER, BSS, LOG_LOSS, ECE_QUANTILE]
+    diagnostic_metrics: [CITL, CALIBRATION_SLOPE, CALIBRATION_SLOPE_STRATOS_L2]
+    separate_from_discrimination: true
+  automatic_tost: false
+  structural_none_cw_zero_tost: FORBIDDEN
+  contextual_multidimensional_proposal:
+    status: APPROVED
+    context_dimensions: [sampler, selector, k, classifier]
+    primary_estimand: GLOBAL_EQUAL_DATASET_AND_CONTEXT_MEAN_DELTA
+    core_samplers: [SMOTE, ROS, RUS]
+    core_context_count: 108
+    conditional_secondary_samplers: [ADASYN]
+    secondary_context_count: 36
+    included_samplers: [SMOTE, ADASYN, ROS, RUS]
+    included_selectors: [ANOVA, MI, ELASTICNET]
+    embedded_selector_l1_ratio: 0.5
+    mi_selector_n_bins: 5
+    mi_selector_miller_madow: true
+    included_k_values: [2, 4, 8, 16]
+    included_classifiers: [LR, RF, SVM]
+    proposed_context_count: 144
+    primary_families:
+      - GLOBAL_ORDER_EFFECT
+      - SAMPLER_HETEROGENEITY
+    separate_sampler_summaries: [SMOTE, ADASYN, ROS, RUS]
+    secondary_modifiers: [selector, k, classifier]
+    gsd:
+      status: OMIT
+      role: COMPLEMENTARY_MULTICRITERIA_ANALYSIS
+      replaces_primary_auprc_inference: false
+      paired_dataset_randomization_required: true
+    multiplicity_and_sequential_plan: HOLM_FOUR_RAW_PVALUES_INDEPENDENT_BRANCHES
+  descriptive_characterization:
+    role: DISTRIBUTIONAL_DESCRIPTIVE_NO_WINNER_CLAIM
+    domains:
+      - CONTEXT_AND_DATASET_PERFORMANCE_DISTRIBUTIONS
+      - FEATURE_SELECTION_STABILITY_JACCARD_AND_NOGUEIRA
+      - PIPELINE_EXECUTION_RUNTIME_BY_ROUTE
+    feature_stability_metrics:
+      - CROSS_ROUTE_JACCARD_E1_E2
+      - PAIRWISE_FOLD_JACCARD_BY_ROUTE
+      - NOGUEIRA_2018_STABILITY_BY_ROUTE
+      - EFFECTIVE_SELECTED_FEATURE_COUNT
+    runtime_metrics:
+      - TOTAL_AND_PER_FOLD_PIPELINE_DURATION_MS_BY_ROUTE
+      - OUTER_RESAMPLING_DURATION_MS_BY_ROUTE
+      - PAIRED_RUNTIME_DELTA_E2_MINUS_E1_MS
+
+upstream_preprocessing_limitations:
+  occurs_before_local_nested_cv: true
+  operations:
+    - GLOBAL_MEAN_IMPUTATION
+    - GLOBAL_STANDARDIZATION
+    - HIGH_MISSING_COLUMN_RANDOM_REPLACEMENT
+    - CONSTANT_COLUMN_RANDOM_REPLACEMENT
+    - DATASET_SPECIFIC_DEDUPLICATION
+    - DATASET_SPECIFIC_LESION_ROI_BIOPSY_OR_TIMEPOINT_SELECTION
+  reversible_by_local_fold_preprocessing: false
+  local_controls_scope: OPERATIONS_APPLIED_BY_THIS_PROJECT_ONLY
+  resulting_claim_scope: BENCHMARK_ONLY
+
+pilot_policy:
+  pilot_split_active: false
+  all_eligible_datasets_reusable: true
+  engineering_diagnostics_non_tuning_disclosure_required: true
+  historical_performance_use:
+    confirmatory_selection: FORBIDDEN
+    margin_selection: FORBIDDEN
+    confirmatory_claims: FORBIDDEN
+
+amendments:
+  pre_approval_changes: REQUIRE_REVIEWED_DIFF_AND_NEW_CONTRACT_HASH
+  post_approval_changes: REQUIRE_FORMAL_PROTOCOL_AMENDMENT_NEW_VERSION_AND_NEW_HASH
+  post_results_relaxation: FORBIDDEN
+  performance_informed_cohort_selection: FORBIDDEN
+
+decisions:
+  primary_selector:
+    options: [ALL_PRESPECIFIED_EQUAL_WEIGHT, ANOVA_SINGLE, MI_SINGLE, ELASTICNET_SINGLE]
+    recommended_option: ALL_PRESPECIFIED_EQUAL_WEIGHT
+    approved_option: ALL_PRESPECIFIED_EQUAL_WEIGHT
+    methodological_consequences: All three selectors (ANOVA, MI, ELASTICNET with l1_ratio=0.5) contribute to the global estimand; pure L1 LASSO is replaced by ElasticNet to eliminate effective_k <= n truncation asymmetry in E2+RUS and stabilize collinear radiomic blocks (Zou & Hastie 2005); MI uses fixed n_bins=5 across all routes and inner/outer folds with untruncated Kish-effective-n Miller-Madow ranking bias correction (preserving effective_k parity while removing instrumental bin-count drift); selector-specific modification remains secondary.
+    required_approval: PI_AND_ML_METHODS_AUTHORITY
+    status: APPROVED
+  selected_feature_count:
+    options: [ALL_PRESPECIFIED_EQUAL_WEIGHT, K2_SINGLE, K4_SINGLE, K8_SINGLE, K16_SINGLE]
+    recommended_option: ALL_PRESPECIFIED_EQUAL_WEIGHT
+    approved_option: ALL_PRESPECIFIED_EQUAL_WEIGHT
+    methodological_consequences: All four defensible k values (2, 4, 8, 16) contribute equally to the global estimand; k=1 (1D SMOTE/ADASYN geometric collapse in E1) and k=32 (inner-train EPV < 1 in 77% of cohorts and E2+RUS rank deficiency n_fit < 32 in 42%) are excluded, cutting runtime while retaining k-stratified reporting.
+    required_approval: PI_AND_ML_METHODS_AUTHORITY
+    status: APPROVED
+  sampler_analysis_scope:
+    options: [GLOBAL_PLUS_FOUR_SEPARATE_SAMPLERS, ALL_FOUR_GLOBAL_PLUS_HETEROGENEITY, SYNTHETIC_ONLY_PRIMARY, SINGLE_SAMPLER_PRIMARY]
+    recommended_option: GLOBAL_PLUS_FOUR_SEPARATE_SAMPLERS
+    approved_option: GLOBAL_PLUS_FOUR_SEPARATE_SAMPLERS
+    methodological_consequences: Primary zero-attrition core (SMOTE, ROS, RUS; 108 contexts) evaluates the order effect across all eligible datasets without ADASYN MNAR loss, while ADASYN (36 contexts) executes cleanly in parallel as a decoupled conditional secondary arm with Hamilton allocation and geometric applicability audit.
+    required_approval: PI_AND_STATISTICAL_AUTHORITY
+    status: APPROVED
+  gsd_analysis_status:
+    options: [SECONDARY_EXPLORATORY_PENDING_SIMULATION, EXPLORATORY_APPROVED, CONFIRMATORY_AFTER_VALIDATION, OMIT]
+    recommended_option: OMIT
+    approved_option: OMIT
+    methodological_consequences: GSD ranking is omitted because the study characterizes distributions across contexts and datasets without claiming an overall winner.
+    required_approval: PI_AND_STATISTICAL_AUTHORITY
+    status: APPROVED
+  primary_classifier:
+    options: [ALL_PRESPECIFIED_EQUAL_WEIGHT, LR_SINGLE, RF_SINGLE, SVM_SINGLE]
+    recommended_option: ALL_PRESPECIFIED_EQUAL_WEIGHT
+    approved_option: ALL_PRESPECIFIED_EQUAL_WEIGHT
+    methodological_consequences: LR, RF, and SVM contribute to the global estimand; classifier-specific modification remains secondary and XGB is excluded from this proposal.
+    required_approval: PI_AND_ML_METHODS_AUTHORITY
+    status: APPROVED
+  class_weighting_implementation:
+    options:
+      - SKLEARN_BALANCED_FROM_INNER_TRAIN
+      - PRESPECIFIED_FIXED_WEIGHTS
+    recommended_option: SKLEARN_BALANCED_FROM_INNER_TRAIN
+    approved_option: SKLEARN_BALANCED_FROM_INNER_TRAIN
+    methodological_consequences: Weights must be computed independently inside each training fit; fixed weights require an external justification.
+    required_approval: ML_METHODS_AUTHORITY
+    status: APPROVED
+  calibrator:
+    options: [NONE_CALIBRATION_FREE]
+    recommended_option: NONE_CALIBRATION_FREE
+    approved_option: NONE_CALIBRATION_FREE
+    methodological_consequences: Post-hoc probability calibration is removed so nested CV benchmarks pure discrimination ranking, feature stability, and runtime under strict calibration-free evaluation.
+    required_approval: PI_AND_CALIBRATION_AUTHORITY
+    status: APPROVED
+  confirmatory_alpha:
+    options: [0.05, OTHER_PRESPECIFIED_VALUE]
+    recommended_option: 0.05
+    approved_option: 0.05
+    methodological_consequences: Alpha determines the global-difference and heterogeneity intervals/tests and must be frozen before results; no TOST is part of H1.
+    required_approval: STATISTICAL_AUTHORITY
+    status: APPROVED
+  multiplicity_correction:
+    options:
+      - NONE_SINGLE_PRIMARY
+      - HOLM_FOUR_RAW_PVALUES
+      - HOLM_FAMILYWISE
+      - BENJAMINI_HOCHBERG
+      - HIERARCHICAL_GATEKEEPING
+    recommended_option: HOLM_FOUR_RAW_PVALUES
+    approved_option: HOLM_FOUR_RAW_PVALUES
+    methodological_consequences: Confirmatory multiplicity across the global order effect and the three mechanistic sampler contrasts uses Holm step-down FWER control at alpha=0.05 (HOLM_FOUR_RAW_PVALUES in 4-sampler analysis, reducing to HOLM_THREE_RAW_PVALUES without double-dipping on Core-3 zero-attrition samplers SMOTE/ROS/RUS), rescuing opposite-sign cancellation between oversampling and undersampling while reporting separate per-sampler marginal Holm CIs/p-values without double adjustment.
+    required_approval: STATISTICAL_AUTHORITY
+    status: APPROVED
+  tost_margins:
+    options:
+      - AUPRC_0.01_WITH_EXTERNAL_JUSTIFICATION
+      - METRIC_SPECIFIC_EXTERNALLY_JUSTIFIED_MARGINS
+      - NO_TOST_FOR_METRICS_WITHOUT_JUSTIFIED_MARGIN
+      - NO_TOST_FOR_H1
+    recommended_option: NO_TOST_FOR_H1
+    approved_option: NO_TOST_FOR_H1
+    methodological_consequences: H1 makes no equivalence claim and uses no numerical margin; any future equivalence analysis requires a separately justified amendment.
+    required_approval: STATISTICAL_AUTHORITY_AND_PI
+    status: APPROVED
+  dataset_family_clustering:
+    options:
+      - INDEPENDENT_DATASETS_EXCLUDE_OVERLAP
+      - SHARED_SOURCE_OR_SUBJECT_POOL
+      - GOVERNANCE_CURATED_FAMILY
+    recommended_option: INDEPENDENT_DATASETS_EXCLUDE_OVERLAP
+    approved_option: INDEPENDENT_DATASETS_EXCLUDE_OVERLAP
+    methodological_consequences: Each retained dataset is analyzed as an independent unit after excluding matches from confirmed subject-overlapping cohort pairs; unresolved overlap remains blocking.
+    required_approval: DATA_GOVERNANCE_AND_STATISTICAL_AUTHORITY
+    status: APPROVED
+  calibration_contrasts:
+    options:
+      - SECONDARY_ANALYTIC_PRIOR_SHIFT_LR_RF
+      - SECONDARY_MULTIPLICITY_CONTROLLED_BRIER_AND_LOG_LOSS
+      - EXPLORATORY_ONLY
+      - OMIT
+    recommended_option: SECONDARY_ANALYTIC_PRIOR_SHIFT_LR_RF
+    approved_option: SECONDARY_ANALYTIC_PRIOR_SHIFT_LR_RF
+    methodological_consequences: Primary H1 discrimination remains 100% calibration-free, while probabilistic classifiers (LR and RF) undergo a secondary paired audit comparing raw predict_proba against fold-local analytic prior-shift correction (zero training, rank-invariant within folds, SVM excluded as NOT_APPLICABLE_NON_PROBABILISTIC_SVC) across Brier, BSS, Log-Loss, Quantile-ECE, CITL, and Calibration Slope with STRATOS L2 fallback for n_pos < 20.
+    required_approval: CALIBRATION_AND_STATISTICAL_AUTHORITY
+    status: APPROVED
+  pilot_result_use:
+    options:
+      - NO_PILOT_SPLIT_ALL_ELIGIBLE_DATASETS
+      - ENGINEERING_ONLY_PLUS_LABELED_FUTURE_SENSITIVITY
+      - ENGINEERING_ONLY
+    recommended_option: NO_PILOT_SPLIT_ALL_ELIGIBLE_DATASETS
+    approved_option: NO_PILOT_SPLIT_ALL_ELIGIBLE_DATASETS
+    methodological_consequences: All eligible datasets may participate directly in the benchmark without maintaining a separate 7-dataset historical pilot partition, while engineering diagnostics must not tune confirmatory outcomes.
+    required_approval: PI_AND_DATA_GOVERNANCE
+    status: APPROVED
+  route0_contrast_status:
+    options:
+      - MULTIPLICITY_CONTROLLED_SECONDARY
+      - EXPLORATORY
+      - OMIT
+    recommended_option: EXPLORATORY
+    approved_option: EXPLORATORY
+    methodological_consequences: Contrasts against R0_NONE and R0_CW are reported descriptively across contexts and datasets without displacing the order characterization.
+    required_approval: PI_AND_STATISTICAL_AUTHORITY
+    status: APPROVED

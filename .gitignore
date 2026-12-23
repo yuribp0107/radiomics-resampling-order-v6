@@ -1,0 +1,47 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packaging and build artifacts
+build/
+dist/
+*.egg-info/
+src/*.egg-info/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Colab workbench & local sandbox/engineering runs
+.colab_session.json
+.colab_session.json.lock
+.colab_bundle.tar.xz
+sandbox_runs/
+engineering_runs/
+smoke_runs*/
+slurm_smoke_*.out
+slurm_smoke_*.err
+slurm_pilot_*.out
+slurm_pilot_*.err
+data/
+
+# Confirmatory runs & Slurm/GCP logs
+confirmatory_runs/
+slurm_h1_*.out
+slurm_h1_*.err
+
+# Local personal notes (excluded from repository)
+bates_2024_guia_experta.md

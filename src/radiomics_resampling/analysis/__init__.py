@@ -1,0 +1,43 @@
+"""Dataset-level confirmatory inference."""
+
+from .confirmatory import (
+    ConfirmatoryInferenceError,
+    H1_CORE_SAMPLERS,
+    H1_SECONDARY_SAMPLERS,
+    MixedModelFitError,
+    aggregate_decoupled_benchmark_effects,
+    aggregate_h1_context_effects,
+    apply_holm_to_summary_dict,
+    audit_effective_k_asymmetry,
+    audit_observed_dataset_attrition,
+    compute_between_dataset_heterogeneity,
+    evaluate_completion_bias,
+    fit_prespecified_mixed_model,
+    load_dataset_effects_from_summaries,
+    run_conditional_adasyn_analysis,
+    run_dataset_level_tost,
+    run_h1_dataset_level_inference,
+    run_h1_three_sampler_sensitivity,
+    summarize_dataset_level_effects,
+)
+
+__all__ = [
+    "ConfirmatoryInferenceError",
+    "H1_CORE_SAMPLERS",
+    "H1_SECONDARY_SAMPLERS",
+    "MixedModelFitError",
+    "aggregate_decoupled_benchmark_effects",
+    "aggregate_h1_context_effects",
+    "apply_holm_to_summary_dict",
+    "audit_effective_k_asymmetry",
+    "audit_observed_dataset_attrition",
+    "compute_between_dataset_heterogeneity",
+    "evaluate_completion_bias",
+    "fit_prespecified_mixed_model",
+    "load_dataset_effects_from_summaries",
+    "run_conditional_adasyn_analysis",
+    "run_dataset_level_tost",
+    "run_h1_dataset_level_inference",
+    "run_h1_three_sampler_sensitivity",
+    "summarize_dataset_level_effects",
+]
